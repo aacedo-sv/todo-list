@@ -1,0 +1,26 @@
+{
+  "name": "todo-list",
+  "version": "1.0.0",
+  "description": "Aplicación web para gestion lista de tareas",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Aitor Acedo",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aacedo-sv/todo-list.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aacedo-sv/todo-list/issues"
+  },
+  "homepage": "https://github.com/aacedo-sv/todo-list#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "knex": "^3.3.0",
+    "sqlite3": "^6.0.1"
+  }
+}
