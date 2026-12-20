@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import db from "./database.js";
 const app = express();
 
 app.use(cors());
@@ -20,8 +21,14 @@ let tareas = [
 let siguienteId = 2;
 
 // READ: obtener todas las tareas
-app.get("/api/tareas", (req, res) => {
-    res.json(tareas);
+app.get("/api/tareas", async (req, res) => {
+    try {
+        // En SQL esto equivale a: SELECT * FROM tareas;
+        const tareas = await db("tareas").select("*");
+        res.json(tareas);
+    } catch (error) {
+        res.status(500).json({ error: "No se pudieron consultar las tareas" });
+    }
 });
 
 // READ: obtener una tarea por ID
@@ -37,18 +44,29 @@ app.get("/api/tareas/:id", (req, res) => {
 });
 
 // CREATE: crear una tarea
-app.post("/api/tareas", (req, res) => {
+// Equivalente en SQL: INSERT INTO tareas (titulo, completada) VALUES ('...', false);
+app.post("/api/tareas", async (req, res) => {
     const titulo = req.body.titulo;
     if (typeof titulo !== "string" || !titulo.trim()) {
         return res.status(400).json({ error: "El título es obligatorio" });
     }
-    const tarea = {
-        id: siguienteId++,
-        titulo: titulo.trim(),
-        completada: false
-    };
-    tareas.push(tarea);
-    res.status(201).json(tarea);
+
+    try {
+        // 1. Insertamos en la base de datos y extraemos el ID generado
+        const [id] = await db("tareas").insert({
+            titulo: titulo.trim(),
+            completada: false
+        });
+
+        // 2. Devolvemos el estado 201 y el objeto completo creado
+        res.status(201).json({
+            id: id,
+            titulo: titulo.trim(),
+            completada: false
+        });
+    } catch (error) {
+        res.status(500).json({ error: "Error al guardar la tarea" });
+    }
 });
 
 // DELETE: eliminar una tarea
